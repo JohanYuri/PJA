@@ -243,6 +243,72 @@ public class main {
         imprimirMatrizVisual(matrizNormalizada, etiquetas, "MATRIZ NORMALIZADA (Detalle)");
 
 
+        // ************************************************************************************************
+        // ************************************************************************************************
+        // >>>>>>>> NUEVA FUNCIONALIDAD: CÁLCULO DE CONSISTENCIA (VALIDAR SI LA MATRIZ TIENE LÓGICA) <<<<<<<<
+        // ************************************************************************************************
+        // ************************************************************************************************
+
+        // Primero comparamos el tamaño de la matriz, si es de dos x dos pues siempre es consistente entonces pasamos directamente al else para decirle al usuario
+        if (n > 2) { // Solo tiene sentido calcular consistencia si la matriz es mayor a 2x2
+
+            // En este paso buscamos el valor "Eigenvalue principal" o Autovalor maximo
+            double lambdaMax = 0;
+            for (int i = 0; i < n; i++) {
+                double vectorAxW = 0;
+                for (int j = 0; j < n; j++) {
+                    // Multiplicamos la matriz original por los pesos obtenidos
+                    vectorAxW += matriz[i][j] * pesos[j];
+                }
+                // Acumulamos el promedio de consistencia
+                lambdaMax += vectorAxW / pesos[i];
+            }
+            lambdaMax = lambdaMax / n; // Promedio final de Lambda
+
+
+
+
+            // Calculamos el indice de consistencia (CI)
+            // Fórmula: (LambdaMax - n) / (n - 1)
+            double CI = (lambdaMax - n) / (n - 1);
+
+
+
+
+            // Calculamos la relacion de consitencia  (CR)
+            // Tabla de Índices Aleatorios (RI) estándar de Saaty, representan cuánto error habría si se llenara la matriz al azar, son elementos precalculados
+            double[] RI_Table = {0.0, 0.0, 0.58, 0.90, 1.12, 1.24, 1.32, 1.41, 1.45, 1.49};
+
+            // Obtenemos el RI correspondiente al tamaño n (protegiendo el índice)
+            double RI = (n <= 10) ? RI_Table[n - 1] : 1.49; // ocupamos el operador ternario. Si por error ponemos 20 criterios, evita que el programa truene y usa el valor máximo (1.49) por defecto.
+
+
+            double CR = CI / RI; // División final
+
+            // Mostramos los resultados finales
+            System.out.println("\n   [ANÁLISIS DE CONSISTENCIA]");
+            System.out.println("   Lambda Max: " + df.format(lambdaMax));
+            System.out.println("   Índice de Consistencia (CI): " + df.format(CI));
+            System.out.println("   Relación de Consistencia (CR): " + df.format(CR));
+
+            if (CR <= 0.10) {
+                System.out.println("   >>> ESTADO: EXCELENTE. La matriz es consistente (CR <= 0.10).");
+            } else {
+                System.out.println("   >>> ESTADO: CUIDADO. La matriz es inconsistente (CR > 0.10).");
+                System.out.println("   >>> SUGERENCIA: Revisa tus comparaciones, pueden ser contradictorias.");
+            }
+
+
+        } else {
+            System.out.println("\n   [ANÁLISIS DE CONSISTENCIA]");
+            System.out.println("   >>> NOTA: Las matrices de 2x2 o menores siempre se consideran consistentes.");
+        }
+
+        // ************************************************************************************************
+        // >>>>>>>> FIN DE NUEVA FUNCIONALIDAD <<<<<<<<
+        // ************************************************************************************************
+
+
         return pesos; // Devolvemos los porcentajes finales
     }
 
@@ -250,7 +316,7 @@ public class main {
 
 
 
-// -----------------------------------------------------------------------------------------------------------------
+    // -----------------------------------------------------------------------------------------------------------------
     // Este metodo sirve exclusivamente para dibujar las tablas en la consola
     public static void imprimirMatrizVisual(double[][] matriz, String[] etiquetas, String titulo) {
         int n = matriz.length;
@@ -280,4 +346,3 @@ public class main {
         System.out.println("-----------------------------------------");
     }
 }
-
