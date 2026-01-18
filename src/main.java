@@ -189,6 +189,10 @@ public class main {
                 matriz[j][i] = 1.0 / valorSaaty;  // Ej: B vs A = 0.2
             }
         }
+
+        //Aqui llamamos a la funcion que imprime la matriz con los pesos relativos
+        imprimirMatrizVisual(matriz, etiquetas, "MATRIZ DE COMPARACIÓN (Resultados)");
+
         // Se devuelve la matriz llena
         return matriz;
     }
@@ -234,6 +238,46 @@ public class main {
             // Imprimimos el resultado de inmediato para que el usuario lo vea
             System.out.println("   Peso de " + etiquetas[i] + ": " + df.format(pesos[i]) + " (" + df.format(pesos[i]*100) + "%)");
         }
+
+        // En esta parte llamamos a la funcion de visualización de nuestra matriz ya normalizada
+        imprimirMatrizVisual(matrizNormalizada, etiquetas, "MATRIZ NORMALIZADA (Detalle)");
+
+
         return pesos; // Devolvemos los porcentajes finales
     }
+
+
+
+
+
+// -----------------------------------------------------------------------------------------------------------------
+    // Este metodo sirve exclusivamente para dibujar las tablas en la consola
+    public static void imprimirMatrizVisual(double[][] matriz, String[] etiquetas, String titulo) {
+        int n = matriz.length;
+        System.out.println("\n------- " + titulo + " -------");
+
+        // Imprimir cabecera de columnas
+        System.out.print(String.format("%-15s", " ")); // Espacio esq superior
+        for (String etiqueta : etiquetas) {
+            // Aqui trunco los nombres largos para que no rompan la tabla
+            String nombreCorto = (etiqueta.length() > 10) ? etiqueta.substring(0, 10) : etiqueta;
+            System.out.print(String.format("%-12s", nombreCorto));
+        }
+        System.out.println();
+
+        // Imprimir filas
+        for (int i = 0; i < n; i++) {
+            // Nombre de la fila
+            String nombreCorto = (etiquetas[i].length() > 14) ? etiquetas[i].substring(0, 14) : etiquetas[i];
+            System.out.print(String.format("%-15s", nombreCorto));
+
+            // Valores de la fila
+            for (int j = 0; j < n; j++) {
+                System.out.print(String.format("%-12s", df.format(matriz[i][j])));
+            }
+            System.out.println();
+        }
+        System.out.println("-----------------------------------------");
+    }
 }
+
